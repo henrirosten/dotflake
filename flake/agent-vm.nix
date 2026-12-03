@@ -2,7 +2,7 @@
   username,
   homeDir,
   guestPackage,
-  localModel ? false,
+  backend ? "cloud",
 }:
 { lib, pkgs, ... }:
 {
@@ -124,7 +124,7 @@
   home-manager.users.${username}.programs = {
     starship.settings.custom.vm_indicator.command = lib.mkForce (
       pkgs.writeShellScript "vm-indicator" ''
-        printf ${if localModel then "'vm local'" else "vm"}
+        printf ${if backend == "cloud" then "vm" else "'vm ${backend}'"}
         if [ -f "$HOME/.codex/auth.json" ]; then printf ' codex'; fi
         if [ -f "$HOME/.claude/.credentials.json" ]; then printf ' claude'; fi
         if [ -n "''${COPILOT_GITHUB_TOKEN:-}" ] || [ -r /run/vm-copilot/token ]; then
@@ -226,6 +226,14 @@
           /run/vm-exec/command
         ${pkgs.coreutils}/bin/chown ${username}:"$user_group" /run/vm-exec /run/vm-exec/command
         ${pkgs.coreutils}/bin/touch /var/lib/agent-exec-done
+      fi
+
+      # The remote backend's host vsock port for the inference relay.
+      if [ -f /mnt/auth-bootstrap/inference-vsock-port ]; then
+        ${pkgs.coreutils}/bin/install -d -m 0755 /run/vm-inference
+        ${pkgs.coreutils}/bin/install -m 0644 \
+          /mnt/auth-bootstrap/inference-vsock-port \
+          /run/vm-inference/vsock-port
       fi
 
       # Drop live host mount after bootstrap to reduce host interaction surface.

@@ -4,6 +4,7 @@
   agentVms ? { },
   localAgentVms ? { },
   nocturnLocalAgentVms ? { },
+  nocturnRemoteAgentVms ? { },
   agentSystem ? null,
 }:
 forAllSystems (
@@ -22,10 +23,10 @@ forAllSystems (
       {
         name,
         vm,
-        localModel ? false,
+        backend ? "cloud",
         localModelName ? localProfiles.laptop.name,
-        defaultInstance ? if localModel then "local" else "default",
-        defaultCpus ? if localModel then "4" else "2",
+        defaultInstance ? if backend == "cloud" then "default" else backend,
+        defaultCpus ? if backend == "cloud" then "2" else "4",
         defaultRamMb ? "8192",
       }:
       let
@@ -36,26 +37,29 @@ forAllSystems (
           mkfsExt4 = "${pkgs.e2fsprogs}/bin/mkfs.ext4";
           vmRunner = "${vm}/bin/run-generic-vm";
           launcherName = name;
-          backend = if localModel then "local" else "cloud";
           inherit
+            backend
             localModelName
             defaultInstance
             defaultCpus
             defaultRamMb
             ;
-          defaultNetwork = if localModel then "offline" else "online";
-          defaultExec = if localModel then "local-agent" else "";
+          upstreamPort = toString localProfiles.nocturn.hostPort;
+          defaultNetwork = if backend == "cloud" then "online" else "offline";
+          defaultExec = if backend == "cloud" then "" else "local-agent";
         };
       in
       pkgs.writeShellApplication {
         inherit name;
         runtimeInputs = [
           pkgs.coreutils
+          pkgs.curl
           pkgs.util-linux
           pkgs.jq
           pkgs.nix
           pkgs.passt
           pkgs.iproute2
+          pkgs.socat
           (import ./packages.nix { inherit forAllSystems mkPkgs; }).${system}.dotflake-agent
         ];
         text = builtins.replaceStrings (map (key: "@${key}@") (
@@ -103,16 +107,23 @@ forAllSystems (
     dotflake-local-vm = mkAgentLauncher {
       name = "dotflake-local-vm";
       vm = localAgentVms.${system}.generic-vm;
-      localModel = true;
+      backend = "local";
     };
     dotflake-local-vm-nocturn = mkAgentLauncher {
       name = "dotflake-local-vm-nocturn";
       vm = nocturnLocalAgentVms.${system}.generic-vm;
-      localModel = true;
+      backend = "local";
       localModelName = localProfiles.nocturn.name;
       defaultInstance = "local-nocturn";
       defaultCpus = "16";
       defaultRamMb = "45056";
+    };
+    dotflake-remote-vm-nocturn = mkAgentLauncher {
+      name = "dotflake-remote-vm-nocturn";
+      vm = nocturnRemoteAgentVms.${system}.generic-vm;
+      backend = "remote";
+      localModelName = localProfiles.nocturn.name;
+      defaultInstance = "remote-nocturn";
     };
   }
 )

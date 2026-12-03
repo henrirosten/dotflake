@@ -106,7 +106,7 @@ after a merge.
 
 ## Local Model Agent VM
 
-Both [local model launchers](../README.md#local-model-agent-vm) require KVM and
+All [local model launchers](../README.md#local-model-agent-vm) require KVM and
 use the same export, import, and review workflow as `dotflake-vm`. The laptop
 profile runs Qwen3.5-4B on the CPU with an 8192-token context. A small edit can
 take a few minutes.
@@ -156,7 +156,7 @@ the guest with its history, including any committed secrets. Pi sessions persist
 `~/.local/share/dotflake/local-agent` in the guest. If Pi cannot reach the
 model, check `journalctl -u llama-cpp`.
 
-## Nocturn Host Inference
+## Nocturn Host Inference and Laptop VM
 
 Nocturn serves the `nocturn` profile from
 [local-model-profiles.nix](../flake/local-model-profiles.nix) with
@@ -175,14 +175,41 @@ sudo dotflake-models sync
 sudo systemctl start llama-cpp
 ```
 
+From a laptop (`x1` or `t14s`), forward Nocturn's loopback port over SSH and
+run `dotflake-remote-vm-nocturn` against your local repository checkout:
+
+```bash
+# Terminal 1 (laptop): tunnel only the loopback inference port
+ssh -N -L 127.0.0.1:18080:127.0.0.1:18080 nocturn
+
+# Terminal 2 (laptop): run the offline VM against your local checkout
+nix run .#dotflake-remote-vm-nocturn -- --project /path/to/project
+```
+
+The guest (8 GiB RAM / 4 vCPUs) has no network device by default and reaches the
+inference server through a `socat` relay on each side of an `AF_VSOCK` channel.
+The server runs with `--no-slots`, so a guest cannot read other sessions'
+prompts. Export, import, review, and merge happen directly on the laptop:
+
+```bash
+dotflake-agent import --instance remote-nocturn
+dotflake-agent review --instance remote-nocturn
+git merge <commit-id-from-review>
+```
+
+You can also run `dotflake-remote-vm-nocturn` directly on Nocturn without an
+SSH tunnel (it connects straight to Nocturn's `127.0.0.1:18080`).
+
 ## Local Model Agent VM on Nocturn
 
-On Nocturn, leave at least 8 GiB of host memory outside the guest. The
-Qwen3.6-35B-A3B profile uses a 32,768-token context, an 8,192-token output
-limit, eight generation threads, 16 prompt-processing threads, a 38 GiB
-model-service cap with `MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. Pi is
-ready about half a minute after launch. Model settings for both launchers are
-in [local-model-profiles.nix](../flake/local-model-profiles.nix).
+To keep llama-server and the requests it parses inside the guest, use the
+self-contained `dotflake-local-vm-nocturn` launcher. On Nocturn,
+leave at least 8 GiB of host memory outside the guest. The Qwen3.6-35B-A3B
+profile uses a 32,768-token context, an 8,192-token output limit, eight
+generation threads, 16 prompt-processing threads, a 38 GiB model-service cap with
+`MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. Pi is ready about half a
+minute after launch. Model settings for all launchers are in
+[local-model-profiles.nix](../flake/local-model-profiles.nix).
 
 Bring the project checkout on Nocturn up to date. Connect by SSH and start
 `tmux` to keep the guest console alive if the connection drops. Build and run

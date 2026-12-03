@@ -1,11 +1,14 @@
 {
   agentPackage,
   profile ? (import ./local-model-profiles.nix).laptop,
+  # Use the host's inference server over vsock instead of running one in the guest.
+  remote ? false,
 }:
 { lib, pkgs, ... }:
 let
   inherit (profile) contextSize maxTokens;
   modelName = lib.toLower profile.name;
+  inferenceUnit = if remote then "local-inference-relay" else "llama-cpp";
   modelsConfig = pkgs.writeText "local-models.json" (
     builtins.toJSON {
       providers.dotflake = {
@@ -76,7 +79,7 @@ let
         sleep 1
       done
       if [ "$ready" -ne 1 ]; then
-        echo "Local model did not start; inspect: journalctl -u llama-cpp" >&2
+        echo "Local model did not start; inspect: journalctl -u ${inferenceUnit}" >&2
         exit 1
       fi
       has_default_route() {
@@ -121,22 +124,44 @@ let
   };
 in
 {
-  imports = [
-    (import ./llama-server.nix {
+  imports = lib.optional (!remote) (
+    import ./llama-server.nix {
       inherit profile;
       port = 8080;
+    }
+  );
+
+  config = lib.mkMerge [
+    {
+      # Preserve the agent VM's checkout/export workflow; add only guest software.
+      environment.systemPackages = [
+        localAgent
+        pkgs.python3
+        pkgs.nixfmt
+      ];
+      system.autoUpgrade.enable = lib.mkForce false;
+      services.openssh.enable = lib.mkForce false;
+    }
+    (lib.mkIf (!remote) {
+      virtualisation.qemu.options = [ "-cpu host" ];
+      services.llama-cpp.settings.model = "${pkgs.fetchurl profile.model}";
+    })
+    (lib.mkIf remote {
+      boot.kernelModules = [ "vmw_vsock_virtio_transport" ];
+      # Relay Pi's loopback requests to the host vsock port the launcher passes in.
+      systemd.services.local-inference-relay = {
+        wantedBy = [ "multi-user.target" ];
+        after = [ "auth-bootstrap.service" ];
+        unitConfig.ConditionFileNotEmpty = "/run/vm-inference/vsock-port";
+        script = ''
+          exec ${pkgs.socat}/bin/socat TCP4-LISTEN:8080,bind=127.0.0.1,reuseaddr,fork \
+            VSOCK-CONNECT:2:"$(cat /run/vm-inference/vsock-port)"
+        '';
+        serviceConfig = {
+          DynamicUser = true;
+          Restart = "on-failure";
+        };
+      };
     })
   ];
-
-  # Preserve the agent VM's checkout/export workflow; add only guest software.
-  environment.systemPackages = [
-    localAgent
-    pkgs.python3
-    pkgs.nixfmt
-  ];
-  virtualisation.qemu.options = [ "-cpu host" ];
-  system.autoUpgrade.enable = lib.mkForce false;
-  services.openssh.enable = lib.mkForce false;
-
-  services.llama-cpp.settings.model = "${pkgs.fetchurl profile.model}";
 }

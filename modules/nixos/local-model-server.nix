@@ -57,6 +57,8 @@ in
     inherit model;
     # Unload the model after 15 idle minutes; the next request reloads it.
     sleep-idle-seconds = 900;
+    # Relayed guests reach the whole API; /slots would show them other sessions' prompts.
+    no-slots = true;
   };
 
   # Let deploys succeed before the weights are installed.

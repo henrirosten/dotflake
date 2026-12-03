@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="950" viewBox="0 0 1200 950" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+  <title>Agent VM launchers: where the model runs</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/>
+    </marker>
+    <style>
+      .name { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; }
+      .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+      .muted { fill: #57606a; }
+      .label { font-weight: 600; fill: #424a53; }
+      .bold { font-weight: 700; }
+      .host { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+      .guest { fill: #ddf4ff; stroke: #218bff; stroke-width: 1.5; }
+      .proc { fill: #ffffff; stroke: #218bff; stroke-width: 1.2; }
+      .model { fill: #fff1d6; stroke: #d4a72c; stroke-width: 2; }
+      .cloud { fill: #fbefff; stroke: #a475f9; stroke-width: 2; }
+      .flow { stroke: #1f2328; stroke-width: 1.6; marker-end: url(#arrow); }
+      .sep { stroke: #d0d7de; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="950" fill="#ffffff"/>
+  <text x="24" y="44" font-size="22" class="bold">Agent VM launchers: where the model runs</text>
+
+  <!-- 1. dotflake-vm -->
+  <g transform="translate(0,80)">
+    <text x="24" y="40" class="name">dotflake-vm</text>
+    <text x="24" y="64">Cloud agents, no local model</text>
+    <text x="24" y="90" class="muted">instance: <tspan class="mono">default</tspan></text>
+    <text x="24" y="110" class="muted">network: online (filtered)</text>
+
+    <rect x="290" y="8" width="470" height="172" rx="10" class="host"/>
+    <text x="304" y="28" class="label">Host with KVM (any machine)</text>
+    <rect x="306" y="40" width="438" height="128" rx="8" class="guest"/>
+    <text x="320" y="60" class="label">Guest VM · 8 GiB RAM · 2 vCPUs</text>
+    <rect x="322" y="78" width="210" height="72" rx="6" class="proc"/>
+    <text x="427" y="108" text-anchor="middle" class="bold">Codex, Claude or</text>
+    <text x="427" y="128" text-anchor="middle" class="bold">Copilot CLI</text>
+
+    <line x1="532" y1="114" x2="896" y2="114" class="flow"/>
+    <text x="828" y="104" text-anchor="middle">filtered internet</text>
+    <text x="828" y="134" text-anchor="middle" class="muted">pasta / passt</text>
+
+    <rect x="900" y="44" width="276" height="124" rx="10" class="cloud"/>
+    <text x="1038" y="80" text-anchor="middle" class="bold">Provider's cloud model</text>
+    <text x="1038" y="104" text-anchor="middle">OpenAI · Anthropic · GitHub</text>
+    <text x="1038" y="128" text-anchor="middle" class="muted">model memory is on the</text>
+    <text x="1038" y="148" text-anchor="middle" class="muted">provider's side</text>
+  </g>
+  <line x1="24" y1="277" x2="1176" y2="277" class="sep"/>
+
+  <!-- 2. dotflake-local-vm -->
+  <g transform="translate(0,285)">
+    <text x="24" y="40" class="name">dotflake-local-vm</text>
+    <text x="24" y="64">Small model inside the VM</text>
+    <text x="24" y="90" class="muted">instance: <tspan class="mono">local</tspan></text>
+    <text x="24" y="110" class="muted">network: offline by default</text>
+
+    <rect x="290" y="8" width="886" height="172" rx="10" class="host"/>
+    <text x="304" y="28" class="label">Host with KVM (for example a laptop)</text>
+    <rect x="306" y="40" width="854" height="128" rx="8" class="guest"/>
+    <text x="320" y="60" class="label">Guest VM · 8 GiB RAM · 4 vCPUs</text>
+    <rect x="322" y="78" width="150" height="72" rx="6" class="proc"/>
+    <text x="397" y="108" text-anchor="middle" class="bold">Pi</text>
+    <text x="397" y="128" text-anchor="middle" class="mono muted">local-agent</text>
+
+    <line x1="472" y1="114" x2="640" y2="114" class="flow"/>
+    <text x="556" y="104" text-anchor="middle" class="mono">127.0.0.1:8080</text>
+
+    <rect x="644" y="70" width="500" height="88" rx="8" class="model"/>
+    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Qwen3.5-4B (Q5_K_M)</text>
+    <text x="894" y="118" text-anchor="middle">3.1 GB weights · 8k context</text>
+    <text x="894" y="140" text-anchor="middle">memory capped at 75% of the guest (about 6 GiB)</text>
+  </g>
+  <line x1="24" y1="482" x2="1176" y2="482" class="sep"/>
+
+  <!-- 3. dotflake-local-vm-nocturn -->
+  <g transform="translate(0,490)">
+    <text x="24" y="40" class="name">dotflake-local-vm-nocturn</text>
+    <text x="24" y="64">Large model inside the VM</text>
+    <text x="24" y="90" class="muted">instance: <tspan class="mono">local-nocturn</tspan></text>
+    <text x="24" y="110" class="muted">network: offline by default</text>
+
+    <rect x="290" y="8" width="886" height="172" rx="10" class="host"/>
+    <text x="304" y="28" class="label">Nocturn (64 GB RAM)</text>
+    <rect x="306" y="40" width="854" height="128" rx="8" class="guest"/>
+    <text x="320" y="60" class="label">Guest VM · 44 GiB RAM · 16 vCPUs</text>
+    <rect x="322" y="78" width="150" height="72" rx="6" class="proc"/>
+    <text x="397" y="108" text-anchor="middle" class="bold">Pi</text>
+    <text x="397" y="128" text-anchor="middle" class="mono muted">local-agent</text>
+
+    <line x1="472" y1="114" x2="640" y2="114" class="flow"/>
+    <text x="556" y="104" text-anchor="middle" class="mono">127.0.0.1:8080</text>
+
+    <rect x="644" y="70" width="500" height="88" rx="8" class="model"/>
+    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Qwen3.6-35B-A3B (UD-Q4_K_M)</text>
+    <text x="894" y="118" text-anchor="middle">22.1 GB weights · 32k context</text>
+    <text x="894" y="140" text-anchor="middle">memory capped at 38 GiB, no swap</text>
+  </g>
+  <line x1="24" y1="687" x2="1176" y2="687" class="sep"/>
+
+  <!-- 4. dotflake-remote-vm-nocturn -->
+  <g transform="translate(0,695)">
+    <text x="24" y="40" class="name">dotflake-remote-vm-nocturn</text>
+    <text x="24" y="64">VM on a laptop, model on Nocturn</text>
+    <text x="24" y="90" class="muted">instance: <tspan class="mono">remote-nocturn</tspan></text>
+    <text x="24" y="110" class="muted">network: offline by default</text>
+
+    <rect x="290" y="8" width="536" height="172" rx="10" class="host"/>
+    <text x="304" y="28" class="label">Laptop (or Nocturn itself)</text>
+    <rect x="306" y="40" width="290" height="128" rx="8" class="guest"/>
+    <text x="320" y="60" class="label">Guest VM · 8 GiB RAM · 4 vCPUs</text>
+    <rect x="318" y="78" width="96" height="72" rx="6" class="proc"/>
+    <text x="366" y="108" text-anchor="middle" class="bold">Pi</text>
+    <text x="366" y="128" text-anchor="middle" class="mono muted">local-agent</text>
+    <line x1="414" y1="114" x2="446" y2="114" class="flow"/>
+    <rect x="450" y="78" width="130" height="72" rx="6" class="proc"/>
+    <text x="515" y="108" text-anchor="middle" class="bold">socat</text>
+    <text x="515" y="128" text-anchor="middle" class="muted">guest relay</text>
+
+    <line x1="580" y1="114" x2="668" y2="114" class="flow"/>
+    <text x="632" y="104" text-anchor="middle">vsock</text>
+
+    <rect x="672" y="78" width="134" height="72" rx="6" class="proc"/>
+    <text x="739" y="108" text-anchor="middle" class="bold">socat</text>
+    <text x="739" y="128" text-anchor="middle" class="muted">host relay</text>
+
+    <line x1="806" y1="114" x2="920" y2="114" class="flow"/>
+    <text x="868" y="104" text-anchor="middle">SSH tunnel</text>
+    <text x="868" y="134" text-anchor="middle" class="mono muted">:18080</text>
+
+    <rect x="910" y="8" width="266" height="172" rx="10" class="host"/>
+    <text x="924" y="28" class="label">Nocturn host (64 GB RAM)</text>
+    <rect x="924" y="40" width="238" height="128" rx="8" class="model"/>
+    <text x="1043" y="64" text-anchor="middle" class="bold">llama-cpp.service</text>
+    <text x="1043" y="86" text-anchor="middle">Qwen3.6-35B-A3B (UD-Q4_K_M)</text>
+    <text x="1043" y="108" text-anchor="middle">22.1 GB weights · 32k context</text>
+    <text x="1043" y="130" text-anchor="middle">memory capped at 38 GiB, no swap</text>
+    <text x="1043" y="152" text-anchor="middle" class="muted">unloads after 15 idle minutes</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(24,905)">
+    <rect x="0" y="0" width="18" height="14" rx="3" class="host"/>
+    <text x="26" y="12">physical host</text>
+    <rect x="130" y="0" width="18" height="14" rx="3" class="guest"/>
+    <text x="156" y="12">guest VM</text>
+    <rect x="240" y="0" width="18" height="14" rx="3" class="model"/>
+    <text x="266" y="12">where the model runs</text>
+    <text x="440" y="12" class="muted">Arrows show the request direction. VM sizes are defaults; change them with --ram-mb and --cpus.</text>
+  </g>
+</svg>

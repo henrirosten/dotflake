@@ -4,7 +4,7 @@
   mkPkgs,
   nixosConfigurations,
   agentMode ? false,
-  localModel ? false,
+  backend ? "cloud",
   localProfile ? null,
   guestPackages ? { },
 }:
@@ -26,7 +26,7 @@ forAllSystems (
     let
       isGeneric = name == "generic";
       vcpus =
-        if localModel then
+        if backend != "cloud" then
           4
         else if agentMode then
           2
@@ -291,14 +291,19 @@ forAllSystems (
         ]
         ++ lib.optional agentMode {
           virtualisation.vmVariant = import ./agent-vm.nix {
-            inherit username homeDir localModel;
+            inherit
+              username
+              homeDir
+              backend
+              ;
             guestPackage = guestPackages.${system}.dotflake-agent-guest;
           };
         }
-        ++ lib.optional localModel {
+        ++ lib.optional (backend != "cloud") {
           virtualisation.vmVariant = import ./local-agent-vm.nix (
             {
               agentPackage = inputs.llm-agents.packages.${system}.pi;
+              remote = backend == "remote";
             }
             // lib.optionalAttrs (localProfile != null) { profile = localProfile; }
           );

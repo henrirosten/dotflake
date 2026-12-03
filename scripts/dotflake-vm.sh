@@ -9,6 +9,7 @@ instance=@defaultInstance@
 network=@defaultNetwork@
 backend=@backend@
 guest_exec="@defaultExec@"
+upstream_port=@upstreamPort@
 declare -A auth=()
 auth_replace=0
 instance_dir=""
@@ -16,6 +17,8 @@ auth_bootstrap_dir=""
 runner_pid=""
 network_pid=""
 network_dir=""
+relay_pid=""
+guest_cid=""
 tmp_raw=""
 agent_locked=0
 
@@ -93,6 +96,12 @@ This launcher runs local-agent (Pi with a local @localModelName@) unless --exec 
 given. It rejects --auth and --auth-replace, and dotflake-vm cannot use its
 instances.
 EOF
+    elif [ "$backend" = remote ]; then
+      cat <<'EOF'
+This launcher runs local-agent (Pi with @localModelName@ on the host's
+127.0.0.1:@upstreamPort@, over an AF_VSOCK relay) unless --exec is given. It
+rejects --auth and --auth-replace, and dotflake-vm cannot use its instances.
+EOF
     fi
     exit 0
     ;;
@@ -114,7 +123,7 @@ online | offline) ;;
   exit 2
   ;;
 esac
-if [[ $backend == local && (${#auth[@]} -gt 0 || $auth_replace -eq 1) ]]; then
+if [[ $backend != cloud && (${#auth[@]} -gt 0 || $auth_replace -eq 1) ]]; then
   echo "@launcherName@ does not import credentials; omit --auth and --auth-replace" >&2
   exit 2
 fi
@@ -144,6 +153,10 @@ cleanup() {
     kill -TERM "$runner_pid" 2>/dev/null || true
     wait "$runner_pid" 2>/dev/null || true
   fi
+  if [ -n "$relay_pid" ]; then
+    kill -TERM "$relay_pid" 2>/dev/null || true
+    wait "$relay_pid" 2>/dev/null || true
+  fi
   if [ -n "$network_pid" ]; then
     # The setup shell is PID 1 in pasta's namespace and ignores SIGTERM.
     kill -KILL -- "-$network_pid" 2>/dev/null || true
@@ -168,6 +181,18 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+if [ "$backend" = remote ]; then
+  if ! curl --silent --fail --max-time 3 "http://127.0.0.1:${upstream_port}/health" >/dev/null; then
+    cat >&2 <<EOF
+No inference server responded on http://127.0.0.1:${upstream_port}/health.
+On Nocturn, verify: systemctl status llama-cpp
+From a laptop, open an SSH tunnel first:
+  ssh -N -L 127.0.0.1:${upstream_port}:127.0.0.1:${upstream_port} nocturn
+EOF
+    exit 1
+  fi
+fi
+
 layout=$(dotflake-agent paths --project "$project" --instance "$instance")
 instance_dir=$(jq -r .directory <<<"$layout")
 instance_lock=$(jq -r .lock <<<"$layout")
@@ -185,7 +210,7 @@ AGENT_DATA_IMAGE="$instance_dir/data.qcow2"
 # discard can win between resolving paths and taking the permanent lock.
 mkdir -p -- "$AGENT_INBOX" "$AGENT_OUTBOX"
 # Legacy instances belong to the cloud launcher and may contain credentials.
-# Keep local instances separate even when the caller explicitly picks a name.
+# Keep local/remote instances separate even when the caller explicitly picks a name.
 previous_backend=$backend
 if [ -f "$instance_dir/backend" ]; then
   previous_backend=$(cat "$instance_dir/backend")
@@ -259,6 +284,31 @@ if [ -n "$guest_exec" ]; then
   } >"$auth_bootstrap_dir/exec-command"
 fi
 
+if [ "$backend" = remote ]; then
+  # Guest CIDs are host-wide; hold a lock on ours while the VM runs.
+  cid_lock_dir="${XDG_RUNTIME_DIR:-/tmp}/dotflake-vsock-cids"
+  mkdir -p -- "$cid_lock_dir"
+  chmod 700 -- "$cid_lock_dir"
+  for candidate in $(seq 100 250); do
+    exec 8>"$cid_lock_dir/$candidate.lock"
+    if flock -n 8; then
+      guest_cid=$candidate
+      break
+    fi
+    exec 8>&-
+  done
+  if [ -z "$guest_cid" ]; then
+    echo "No free guest vsock CID available in 100..250" >&2
+    exit 1
+  fi
+  # The CID lock keeps this port unique among running launchers; max-children
+  # caps the host processes a guest can make the relay fork.
+  vsock_port=$((20000 + guest_cid))
+  socat VSOCK-LISTEN:"$vsock_port",fork,max-children=16 TCP4:127.0.0.1:"$upstream_port" 8>&- 9>&- </dev/null &
+  relay_pid=$!
+  printf '%s\n' "$vsock_port" >"$auth_bootstrap_dir/inference-vsock-port"
+fi
+
 if [ "$network" = online ]; then
   # passt hands these resolvers to the guest, and the namespace allows only DNS
   # to them. Loopback stubs and link-local resolvers are unreachable there, so
@@ -317,7 +367,7 @@ if [ "$network" = online ]; then
     done
     exec passt -f -q -t none -u none --no-map-gw -s "$socket" "${dns_options[@]}"
   ' dotflake-vm-network "$AGENT_NET_SOCKET" "${#dns_servers[@]}" "${dns_servers[@]}" \
-    "${blocked[@]}" 9>&- </dev/null &
+    "${blocked[@]}" 8>&- 9>&- </dev/null &
   network_pid=$!
   for _ in {1..100}; do
     if [ -S "$AGENT_NET_SOCKET" ] || ! kill -0 "$network_pid" 2>/dev/null; then
@@ -344,6 +394,10 @@ else
   fi
   QEMU_OPTS+=" -net nic,netdev=agent,model=virtio -netdev stream,id=agent,addr.type=unix,addr.path=$AGENT_NET_SOCKET"
 fi
+if [ "$backend" = remote ]; then
+  QEMU_OPTS+=" -device vhost-vsock-pci,guest-cid=$guest_cid"
+fi
+# Keep instance/CID lock FDs inherited by QEMU so locks stay held if the launcher exits unexpectedly.
 "@vmRunner@" <&0 &
 runner_pid=$!
 wait "$runner_pid"

@@ -108,6 +108,7 @@
           agentVms
           localAgentVms
           nocturnLocalAgentVms
+          nocturnRemoteAgentVms
           ;
         agentSystem = nixosConfigurations.generic.pkgs.stdenv.hostPlatform.system;
       };
@@ -131,7 +132,7 @@
           nixosConfigurations
           ;
         agentMode = true;
-        localModel = true;
+        backend = "local";
         guestPackages = packages;
       };
 
@@ -143,7 +144,20 @@
           nixosConfigurations
           ;
         agentMode = true;
-        localModel = true;
+        backend = "local";
+        localProfile = (import ./flake/local-model-profiles.nix).nocturn;
+        guestPackages = packages;
+      };
+
+      nocturnRemoteAgentVms = import ./flake/apps-vm.nix {
+        inherit
+          inputs
+          forAllSystems
+          mkPkgs
+          nixosConfigurations
+          ;
+        agentMode = true;
+        backend = "remote";
         localProfile = (import ./flake/local-model-profiles.nix).nocturn;
         guestPackages = packages;
       };
