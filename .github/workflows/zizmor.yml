@@ -1,3 +1,4 @@
+# Lint GitHub Actions workflows for security issues with zizmor.
 name: zizmor
 
 on:

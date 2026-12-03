@@ -1,3 +1,4 @@
+# Group dependency updates into pull requests for GitHub Actions and Nix flake inputs.
 version: 2
 
 updates:

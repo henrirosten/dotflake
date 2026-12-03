@@ -1,3 +1,4 @@
+# Lint bootstrap-nix.sh and test Nix installation and Home Manager on Ubuntu.
 name: bootstrap nix
 
 on:

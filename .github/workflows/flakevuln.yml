@@ -1,3 +1,4 @@
+# Scan the x1 NixOS system for vulnerabilities in the upstream repository.
 name: flakevuln
 
 on:
