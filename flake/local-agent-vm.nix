@@ -7,6 +7,8 @@ let
   inherit (profile) contextSize maxTokens;
   modelName = lib.toLower profile.name;
   model = pkgs.fetchurl profile.model;
+  threadsBatch =
+    if profile.threadsBatch or null != null then profile.threadsBatch else profile.threads;
   modelsConfig = pkgs.writeText "local-models.json" (
     builtins.toJSON {
       providers.dotflake = {
@@ -152,17 +154,22 @@ in
           "--port"
           "8080"
           "--offline"
-          "--no-webui"
+          "--no-ui"
           "--no-agent"
+          "--cors-origins"
+          "localhost"
+          "--no-cors-credentials"
           "--jinja"
-          "--chat-template-kwargs"
-          (builtins.toJSON { enable_thinking = false; })
+          "--reasoning"
+          "off"
         ]
         ++ lib.optionals (profile.threads != null) [
           "--threads"
           (toString profile.threads)
+        ]
+        ++ lib.optionals (threadsBatch != null) [
           "--threads-batch"
-          (toString profile.threads)
+          (toString threadsBatch)
         ]
       );
       DynamicUser = true;
@@ -185,6 +192,9 @@ in
       MemoryMax = profile.memoryMax;
       Restart = "on-failure";
       RestartSec = 5;
+    }
+    // lib.optionalAttrs (profile.memorySwapMax or null != null) {
+      MemorySwapMax = profile.memorySwapMax;
     };
   };
 }

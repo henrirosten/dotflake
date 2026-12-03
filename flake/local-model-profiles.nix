@@ -11,7 +11,9 @@ let
     maxTokens = 2048;
     # null leaves the inference thread count to llama-server.
     threads = null;
+    threadsBatch = null;
     memoryMax = "75%";
+    memorySwapMax = null;
     samplingParams = {
       temperature = 0.7;
       top_p = 0.8;
@@ -23,7 +25,7 @@ let
 in
 {
   inherit laptop;
-  # A 40 GiB guest leaves 8 GiB outside the model service for the task and OS.
+  # A 44 GiB guest leaves 6 GiB outside the 38 GiB model cap for the task and OS.
   nocturn = laptop // {
     name = "Qwen3.6-35B-A3B";
     quant = "UD-Q4_K_M";
@@ -35,6 +37,8 @@ in
     contextSize = 32768;
     maxTokens = 8192;
     threads = 8;
-    memoryMax = "32G";
+    threadsBatch = 16;
+    memoryMax = "38G";
+    memorySwapMax = 0;
   };
 }

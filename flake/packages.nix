@@ -111,8 +111,8 @@ forAllSystems (
       localModel = true;
       localModelName = localProfiles.nocturn.name;
       defaultInstance = "local-nocturn";
-      defaultCpus = "8";
-      defaultRamMb = "40960";
+      defaultCpus = "16";
+      defaultRamMb = "45056";
     };
   }
 )

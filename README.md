@@ -112,14 +112,16 @@ start without a network device by default.
 | Launcher | Model | Instance | RAM | vCPUs |
 | --- | --- | --- | ---: | ---: |
 | `dotflake-local-vm` | Qwen3.5-4B | `local` | 8 GiB | 4 |
-| `dotflake-local-vm-nocturn` | Qwen3.6-35B-A3B | `local-nocturn` | 40 GiB | 8 |
+| `dotflake-local-vm-nocturn` | Qwen3.6-35B-A3B | `local-nocturn` | 44 GiB | 16 |
 
-From the dotflake checkout, build the launcher and model while online. Subsequent
-launches can use `nix run --offline`.
+From the dotflake checkout, build the launcher and model while online using a
+named `--out-link` so `nix-gc` retains the full runnable closure for offline
+use:
 
 ```bash
-nix build .#dotflake-local-vm
-nix run --offline .#dotflake-local-vm -- --project /path/to/project
+mkdir -p "$HOME/.local/state/dotflake"
+nix build .#dotflake-local-vm --out-link "$HOME/.local/state/dotflake/local-vm"
+"$HOME/.local/state/dotflake/local-vm/bin/dotflake-local-vm" --project /path/to/project
 ```
 
 Use the matching `--instance` when you import and review.

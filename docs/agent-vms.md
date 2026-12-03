@@ -114,13 +114,15 @@ take a few minutes.
 Run these commands from the dotflake checkout:
 
 ```bash
-# Once, while online: fetch the VM and the model (about 3.14 GB).
-nix build .#dotflake-local-vm
-# Start the agent; --offline also stops Nix from downloading.
-nix run --offline .#dotflake-local-vm
+# Once, while online: fetch the VM and the model (about 3.14 GB) and pin a GC root.
+mkdir -p "$HOME/.local/state/dotflake"
+nix build .#dotflake-local-vm --out-link "$HOME/.local/state/dotflake/local-vm"
+# Start the agent offline directly from the pinned build link.
+"$HOME/.local/state/dotflake/local-vm/bin/dotflake-local-vm"
 ```
 
-To work on another repository, append `-- --project /path/to/project` to `nix run`.
+To work on another repository, pass `--project /path/to/project` (or use
+`nix run --offline .#dotflake-local-vm -- --project /path/to/project`).
 
 By default the guest has no network device, so even guest root cannot reach the
 network, and builds and tests in the guest can use only what the VM includes.
@@ -158,20 +160,24 @@ model, check `journalctl -u local-model`.
 
 On Nocturn, leave at least 8 GiB of host memory outside the guest. The
 Qwen3.6-35B-A3B profile uses a 32,768-token context, an 8,192-token output
-limit, eight inference threads, and a 32 GiB model-service cap. Pi is ready
-about a minute after launch, and the model generates roughly 8 to 14 output
-tokens per second. Model settings for both launchers are in
-[local-model-profiles.nix](../flake/local-model-profiles.nix).
+limit, eight generation threads, 16 prompt-processing threads, a 38 GiB
+model-service cap with `MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. Pi is
+ready about half a minute after launch. Model settings for both launchers are
+in [local-model-profiles.nix](../flake/local-model-profiles.nix).
 
 Bring the project checkout on Nocturn up to date. Connect by SSH and start
 `tmux` to keep the guest console alive if the connection drops. Build and run
-the launcher from the dotflake checkout on Nocturn.
+the launcher from the dotflake checkout on Nocturn with a named `--out-link`
+to keep the closure pinned across `nix-gc`.
 
 ```bash
 # Once, while online: fetch the VM and the model (about 22.1 GB).
-nix build .#dotflake-local-vm-nocturn
-# Start the agent on the project.
-nix run --offline .#dotflake-local-vm-nocturn -- --project /path/to/project
+mkdir -p "$HOME/.local/state/dotflake"
+nix build .#dotflake-local-vm-nocturn \
+  --out-link "$HOME/.local/state/dotflake/local-vm-nocturn"
+# Start the agent on the project offline.
+"$HOME/.local/state/dotflake/local-vm-nocturn/bin/dotflake-local-vm-nocturn" \
+  --project /path/to/project
 ```
 
 Work with Pi in the guest, then run `agent-export` and `sudo poweroff`. The
