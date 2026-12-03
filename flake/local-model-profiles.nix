@@ -40,5 +40,7 @@ in
     threadsBatch = 16;
     memoryMax = "38G";
     memorySwapMax = 0;
+    hostPort = 18080;
+    modelsDir = "/var/lib/llama-models";
   };
 }

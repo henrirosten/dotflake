@@ -156,6 +156,25 @@ the guest with its history, including any committed secrets. Pi sessions persist
 `~/.local/share/dotflake/local-agent` in the guest. If Pi cannot reach the
 model, check `journalctl -u llama-cpp`.
 
+## Nocturn Host Inference
+
+Nocturn serves the `nocturn` profile from
+[local-model-profiles.nix](../flake/local-model-profiles.nix) with
+`llama-cpp.service` on `127.0.0.1:18080` and unloads the model after 15 idle
+minutes. The weights live outside `/nix/store` under
+`/var/lib/llama-models/<sha256>/<filename>`, so CI and
+`./scripts/deploy.sh nocturn` never fetch 22 GB.
+
+Deploys succeed before the weights exist; the service does not start until
+they are installed. Install them on Nocturn. An interrupted download resumes
+on the next run, and a run after installation verifies the file:
+
+```bash
+sudo dotflake-models sync
+# Or copy a local file: sudo dotflake-models sync /path/to/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
+sudo systemctl start llama-cpp
+```
+
 ## Local Model Agent VM on Nocturn
 
 On Nocturn, leave at least 8 GiB of host memory outside the guest. The

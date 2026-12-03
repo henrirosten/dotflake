@@ -16,6 +16,7 @@ in
   ++ (with outputs.nixosModules; [
     common-nix
     host-common
+    local-model-server
     ssh
     hrosten.nixosModule
   ]);
