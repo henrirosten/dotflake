@@ -90,8 +90,17 @@ From the dotflake checkout, use `--project` to select the project's Git reposito
 nix run .#dotflake-vm -- --project /path/to/project --auth codex --exec codex
 ```
 
-Run `agent-export` in the guest, then `dotflake-agent import` and
-`dotflake-agent review` from the host project checkout.
+Run `agent-export` in the guest. From the dotflake checkout on the host, import
+and review the export for the same project.
+
+```bash
+nix run .#dotflake-agent -- import --project /path/to/project
+nix run .#dotflake-agent -- review --project /path/to/project
+```
+
+After reviewing the changes, run the printed `git merge` command from the
+project checkout.
+
 See the [Agent VMs guide](docs/agent-vms.md) for the full workflow, credentials,
 instance management, and networking.
 

@@ -13,17 +13,18 @@ Named instances let several agents work on the same project side by side.
 
 ## Launch and review
 
-`dotflake-agent` comes with the Home Manager profile. The x1 host configuration
-installs the `dotflake-vm` launcher. Elsewhere, run it from a dotflake checkout.
+The Home Manager profile installs `dotflake-agent`, and the x1 host also
+installs `dotflake-vm`. The [README quick start](../README.md#agent-vms) shows
+how to run both through the flake with `--project /path/to/project`.
+
 The launcher's help lists options and defaults.
 
 ```bash
 nix run .#dotflake-vm -- --help
 ```
 
-Commit host edits before launching an agent. The installed launcher defaults to
-the current Git repository. When running from the dotflake checkout, pass
-`--project /path/to/project`.
+Commit host edits before launching an agent. The installed host commands
+default to the current Git repository, so run them from the project checkout.
 
 ```bash
 # Host: start the instance and run Codex in the guest checkout.
