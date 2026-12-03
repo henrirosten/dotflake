@@ -1,4 +1,5 @@
-# Check formatting and lint, evaluate the flake, and build each NixOS host.
+# Check formatting and lint, evaluate the flake, run the agent tests, and build
+# each NixOS host.
 name: nix flake check
 
 on:
@@ -44,6 +45,8 @@ jobs:
         run: nix flake show --all-systems
       - name: Run nix flake check (no build)
         run: nix flake check --option allow-import-from-derivation false --no-build --all-systems
+      - name: Run offline agent tests
+        run: nix build -L --no-link .#checks.x86_64-linux.dotflake-agent
   discover_nixos_configurations:
     name: Discover NixOS configurations
     runs-on: ubuntu-latest
