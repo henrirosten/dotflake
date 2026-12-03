@@ -154,7 +154,7 @@ The launcher rejects `--auth` and cannot use `dotflake-vm` instances, so it does
 not copy agent credentials into the guest. The current branch is still sent to
 the guest with its history, including any committed secrets. Pi sessions persist in
 `~/.local/share/dotflake/local-agent` in the guest. If Pi cannot reach the
-model, check `journalctl -u local-model`.
+model, check `journalctl -u llama-cpp`.
 
 ## Local Model Agent VM on Nocturn
 

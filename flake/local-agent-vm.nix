@@ -6,9 +6,6 @@
 let
   inherit (profile) contextSize maxTokens;
   modelName = lib.toLower profile.name;
-  model = pkgs.fetchurl profile.model;
-  threadsBatch =
-    if profile.threadsBatch or null != null then profile.threadsBatch else profile.threads;
   modelsConfig = pkgs.writeText "local-models.json" (
     builtins.toJSON {
       providers.dotflake = {
@@ -79,7 +76,7 @@ let
         sleep 1
       done
       if [ "$ready" -ne 1 ]; then
-        echo "Local model did not start; inspect: journalctl -u local-model" >&2
+        echo "Local model did not start; inspect: journalctl -u llama-cpp" >&2
         exit 1
       fi
       has_default_route() {
@@ -124,6 +121,13 @@ let
   };
 in
 {
+  imports = [
+    (import ./llama-server.nix {
+      inherit profile;
+      port = 8080;
+    })
+  ];
+
   # Preserve the agent VM's checkout/export workflow; add only guest software.
   environment.systemPackages = [
     localAgent
@@ -134,67 +138,5 @@ in
   system.autoUpgrade.enable = lib.mkForce false;
   services.openssh.enable = lib.mkForce false;
 
-  systemd.services.local-model = {
-    description = "Local ${profile.name} inference";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      ExecStart = lib.escapeShellArgs (
-        [
-          "${pkgs.llama-cpp}/bin/llama-server"
-          "--model"
-          (toString model)
-          "--alias"
-          modelName
-          "--ctx-size"
-          (toString contextSize)
-          "--parallel"
-          "1"
-          "--host"
-          "127.0.0.1"
-          "--port"
-          "8080"
-          "--offline"
-          "--no-ui"
-          "--no-agent"
-          "--cors-origins"
-          "localhost"
-          "--no-cors-credentials"
-          "--jinja"
-          "--reasoning"
-          "off"
-        ]
-        ++ lib.optionals (profile.threads != null) [
-          "--threads"
-          (toString profile.threads)
-        ]
-        ++ lib.optionals (threadsBatch != null) [
-          "--threads-batch"
-          (toString threadsBatch)
-        ]
-      );
-      DynamicUser = true;
-      NoNewPrivileges = true;
-      ProtectSystem = "strict";
-      ProtectHome = true;
-      PrivateTmp = true;
-      PrivateDevices = true;
-      ProtectKernelTunables = true;
-      ProtectKernelModules = true;
-      ProtectControlGroups = true;
-      RestrictSUIDSGID = true;
-      RestrictAddressFamilies = [
-        "AF_INET"
-        "AF_INET6"
-        "AF_UNIX"
-      ];
-      IPAddressDeny = "any";
-      IPAddressAllow = "localhost";
-      MemoryMax = profile.memoryMax;
-      Restart = "on-failure";
-      RestartSec = 5;
-    }
-    // lib.optionalAttrs (profile.memorySwapMax or null != null) {
-      MemorySwapMax = profile.memorySwapMax;
-    };
-  };
+  services.llama-cpp.settings.model = "${pkgs.fetchurl profile.model}";
 }
