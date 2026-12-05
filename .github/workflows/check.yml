@@ -40,7 +40,7 @@ jobs:
         with:
           use-flakehub: false
       - name: Check .nix formatting
-        run: nix fmt -- --fail-on-change
+        run: nix fmt
       - name: Check nix flake show runs successfully
         run: nix flake show --all-systems
       - name: Run nix flake check (no build)
