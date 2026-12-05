@@ -7,10 +7,6 @@
 }:
 let
   user = (import ./hrosten.nix).user;
-  agentPackages = import ../../flake/packages.nix {
-    forAllSystems = pkgs.lib.genAttrs [ pkgs.stdenv.hostPlatform.system ];
-    mkPkgs = _: pkgs;
-  };
 in
 {
   imports = [
@@ -33,7 +29,7 @@ in
     homeDirectory = user.homedir;
     packages = with pkgs; [
       bat
-      agentPackages.${pkgs.stdenv.hostPlatform.system}.dotflake-agent
+      (pkgs.callPackage ../../flake/dotflake-agent.nix { })
       cantarell-fonts
       csvkit
       curl

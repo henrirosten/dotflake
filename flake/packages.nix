@@ -1,18 +1,18 @@
 {
   forAllSystems,
   mkPkgs,
-  agentVms ? { },
-  localAgentVms ? { },
-  nocturnLocalAgentVms ? { },
-  nocturnRemoteAgentVms ? { },
-  agentSystem ? null,
+  agentVms,
+  localAgentVms,
+  nocturnLocalAgentVms,
+  nocturnRemoteAgentVms,
+  agentSystem,
 }:
 forAllSystems (
   system:
   let
     pkgs = mkPkgs system;
     localProfiles = import ./local-model-profiles.nix;
-    hostTools = [ pkgs.git ];
+    dotflake-agent = pkgs.callPackage ./dotflake-agent.nix { };
     guestTools = with pkgs; [
       git
       coreutils
@@ -60,7 +60,7 @@ forAllSystems (
           pkgs.passt
           pkgs.iproute2
           pkgs.socat
-          (import ./packages.nix { inherit forAllSystems mkPkgs; }).${system}.dotflake-agent
+          dotflake-agent
         ];
         text = builtins.replaceStrings (map (key: "@${key}@") (
           builtins.attrNames replacements
@@ -68,16 +68,7 @@ forAllSystems (
       };
   in
   {
-    dotflake-agent = pkgs.runCommand "dotflake-agent" { } ''
-      mkdir -p "$out/bin" "$out/lib"
-      cp ${../scripts/agent-state.py} "$out/lib/dotflake_agent_state.py"
-      substitute ${../scripts/dotflake-agent.py} "$out/bin/dotflake-agent" \
-        --replace-fail '#!/usr/bin/env python3' '#!${pkgs.python3}/bin/python3' \
-        --replace-fail '@git@' '${pkgs.git}/bin/git' \
-        --replace-fail '@modulePath@' "$out/lib" \
-        --replace-fail '@runtimePath@' '${pkgs.lib.makeBinPath hostTools}'
-      chmod +x "$out/bin/dotflake-agent"
-    '';
+    inherit dotflake-agent;
 
     dotflake-agent-guest = pkgs.symlinkJoin {
       name = "dotflake-agent-guest";
