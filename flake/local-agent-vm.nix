@@ -136,7 +136,6 @@ in
       # Preserve the agent VM's checkout/export workflow; add only guest software.
       environment.systemPackages = [
         localAgent
-        pkgs.python3
         pkgs.nixfmt
       ];
       system.autoUpgrade.enable = lib.mkForce false;

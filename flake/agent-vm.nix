@@ -74,7 +74,11 @@
     "vm.dirty_expire_centisecs" = 100;
     "vm.dirty_writeback_centisecs" = 100;
   };
-  environment.systemPackages = [ guestPackage ];
+  # Put python3 on PATH so agents can run the repository tests.
+  environment.systemPackages = [
+    guestPackage
+    pkgs.python3
+  ];
   systemd.tmpfiles.rules = [
     "d ${homeDir} 0700 ${username} users -"
     "L+ /work - - - - ${homeDir}/work"
