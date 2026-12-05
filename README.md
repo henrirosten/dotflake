@@ -104,56 +104,13 @@ project checkout.
 See the [Agent VMs guide](docs/agent-vms.md) for the full workflow, credentials,
 instance management, and networking.
 
-### Local Model Agent VM
+### Local Model Agent VMs
 
-The self-contained local model launchers run Pi and Qwen inference inside the
-VM, while `dotflake-remote-vm-nocturn` relays Pi over `AF_VSOCK` to the
-`llama-cpp` service on Nocturn's loopback. The guests start without a network
-device by default.
-
-| Launcher | Model | Inference | Instance | RAM | vCPUs |
-| --- | --- | --- | --- | ---: | ---: |
-| `dotflake-local-vm` | Qwen3.5-4B | in-VM | `local` | 8 GiB | 4 |
-| `dotflake-local-vm-nocturn` | Qwen3.6-35B-A3B | in-VM | `local-nocturn` | 44 GiB | 16 |
-| `dotflake-remote-vm-nocturn` | Qwen3.6-35B-A3B | Nocturn host (`vsock`) | `remote-nocturn` | 8 GiB | 4 |
-
-![Where each agent VM launcher runs its model, how the agent reaches it, and the default memory limits](docs/agent-vm-launchers.svg)
-
-From the dotflake checkout, build a self-contained launcher and model while
-online using a named `--out-link` so `nix-gc` retains the full runnable closure
-for offline use:
-
-```bash
-mkdir -p "$HOME/.local/state/dotflake"
-nix build .#dotflake-local-vm --out-link "$HOME/.local/state/dotflake/local-vm"
-"$HOME/.local/state/dotflake/local-vm/bin/dotflake-local-vm" --project /path/to/project
-```
-
-Use the matching `--instance` when you import and review.
-See [local model usage](docs/agent-vms.md#local-model-agent-vm) for Pi commands
-and guest settings.
-
-### Nocturn Host Inference from a Laptop
-
-On Nocturn, provision the pinned weight outside `/nix/store` once and start the
-loopback service:
-
-```bash
-sudo dotflake-models sync
-sudo systemctl start llama-cpp
-```
-
-From a workstation (`x1` or `t14s`), tunnel Nocturn's loopback inference port
-over SSH and launch the offline agent VM directly against your local project
-checkout:
-
-```bash
-ssh -N -L 127.0.0.1:18080:127.0.0.1:18080 nocturn
-nix run .#dotflake-remote-vm-nocturn -- --project /path/to/project
-```
-
-See the [Nocturn host inference guide](docs/agent-vms.md#nocturn-host-inference-and-laptop-vm)
-for details and the self-contained fallback launcher.
+`dotflake-local-vm`, `dotflake-local-vm-nocturn`, and
+`dotflake-remote-vm-nocturn` run the same workflow with the Pi agent and a local
+Qwen model, offline by default. See the
+[Local Model Agent VMs guide](docs/local-model-agent-vms.md) for the launchers,
+offline builds, and Nocturn host inference from a laptop.
 
 ## Standalone Home Manager (Ubuntu and similar)
 
