@@ -46,7 +46,7 @@
       show-battery-percentage = lib.hm.gvariant.mkBoolean true;
       gtk-enable-primary-paste = lib.hm.gvariant.mkBoolean true;
     };
-    # Keyboard repeat settings are configured system-wide in nix-modules/gui.nix
+    # Keyboard repeat settings are configured system-wide in modules/nixos/gui.nix
     # via services.xserver.autoRepeatDelay and autoRepeatInterval
     "org/gnome/desktop/sound" = {
       event-sounds = lib.hm.gvariant.mkBoolean false;
