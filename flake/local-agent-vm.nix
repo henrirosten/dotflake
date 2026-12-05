@@ -138,7 +138,6 @@ in
         localAgent
         pkgs.nixfmt
       ];
-      system.autoUpgrade.enable = lib.mkForce false;
       services.openssh.enable = lib.mkForce false;
     }
     (lib.mkIf (!remote) {

@@ -36,7 +36,6 @@ in
   # Carbon-specific i915 workarounds to this different ThinkPad model.
   services.avahi.enable = false;
   security.sudo.wheelNeedsPassword = false;
-  system.autoUpgrade.dates = "weekly";
 
   home-manager.extraSpecialArgs = {
     inherit

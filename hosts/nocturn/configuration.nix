@@ -36,8 +36,6 @@ in
   # Keeps dotflake-local-vm-nocturn sessions alive across dropped SSH connections.
   environment.systemPackages = [ pkgs.tmux ];
 
-  system.autoUpgrade.dates = "weekly";
-
   home-manager.extraSpecialArgs = {
     inherit
       inputs

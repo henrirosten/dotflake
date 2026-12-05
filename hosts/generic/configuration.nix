@@ -24,7 +24,6 @@ in
   services.getty.autologinUser = hrosten.user.username;
   programs.dconf.enable = true;
   security.sudo.wheelNeedsPassword = false;
-  system.autoUpgrade.dates = "weekly";
 
   home-manager.extraSpecialArgs = {
     inherit

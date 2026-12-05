@@ -24,8 +24,6 @@ in
 
   networking.hostName = "t480";
 
-  system.autoUpgrade.dates = "02:00";
-
   home-manager.extraSpecialArgs = {
     inherit
       inputs
