@@ -94,8 +94,8 @@
     <text x="556" y="104" text-anchor="middle" class="mono">127.0.0.1:8080</text>
 
     <rect x="644" y="70" width="500" height="88" rx="8" class="model"/>
-    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Qwen3.6-35B-A3B (UD-Q4_K_M)</text>
-    <text x="894" y="118" text-anchor="middle">22.1 GB weights · 32k context</text>
+    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Qwen4-35B-A3B (UD-Q4_K_M)</text>
+    <text x="894" y="118" text-anchor="middle">35.2 GB weights · 32k context</text>
     <text x="894" y="140" text-anchor="middle">memory capped at 38 GiB, no swap</text>
   </g>
   <line x1="24" y1="687" x2="1176" y2="687" class="sep"/>
@@ -134,8 +134,8 @@
     <text x="924" y="28" class="label">Nocturn host (64 GB RAM)</text>
     <rect x="924" y="40" width="238" height="128" rx="8" class="model"/>
     <text x="1043" y="64" text-anchor="middle" class="bold">llama-cpp.service</text>
-    <text x="1043" y="86" text-anchor="middle">Qwen3.6-35B-A3B (UD-Q4_K_M)</text>
-    <text x="1043" y="108" text-anchor="middle">22.1 GB weights · 32k context</text>
+    <text x="1043" y="86" text-anchor="middle">Qwen4-35B-A3B (UD-Q4_K_M)</text>
+    <text x="1043" y="108" text-anchor="middle">35.2 GB weights · 32k context</text>
     <text x="1043" y="130" text-anchor="middle">memory capped at 38 GiB, no swap</text>
     <text x="1043" y="152" text-anchor="middle" class="muted">unloads after 15 idle minutes</text>
   </g>

@@ -144,7 +144,15 @@ in
     }
     (lib.mkIf (!remote) {
       virtualisation.qemu.options = [ "-cpu host" ];
-      services.llama-cpp.settings.model = "${pkgs.fetchurl profile.model}";
+      # llama-server finds the parts of a split GGUF next to the first.
+      services.llama-cpp.settings.model = "${
+        pkgs.linkFarm "${modelName}-gguf" (
+          map (file: {
+            inherit (file) name;
+            path = pkgs.fetchurl file;
+          }) ([ profile.model ] ++ profile.extraModelFiles)
+        )
+      }/${profile.model.name}";
     })
     (lib.mkIf remote {
       boot.kernelModules = [ "vmw_vsock_virtio_transport" ];

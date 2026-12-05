@@ -1,6 +1,9 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # llama.cpp >= 1.1.1 for Qwen 4; drop once nixos-unstable has it. Pinned to a
+    # tested master commit so automatic flake updates leave it alone.
+    nixpkgs-master.url = "github:nixos/nixpkgs/9b74401155f4a209fdf39f411b3df5fd80e1d3a3";
 
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";

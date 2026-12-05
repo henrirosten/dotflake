@@ -9,8 +9,8 @@ guests start without a network device by default.
 | Launcher | Model | Inference | Instance | RAM | vCPUs |
 | --- | --- | --- | --- | ---: | ---: |
 | `dotflake-local-vm` | Qwen3.5-4B | in-VM | `local` | 8 GiB | 4 |
-| `dotflake-local-vm-nocturn` | Qwen3.6-35B-A3B | in-VM | `local-nocturn` | 44 GiB | 16 |
-| `dotflake-remote-vm-nocturn` | Qwen3.6-35B-A3B | Nocturn host (`vsock`) | `remote-nocturn` | 8 GiB | 4 |
+| `dotflake-local-vm-nocturn` | Qwen4-35B-A3B | in-VM | `local-nocturn` | 44 GiB | 16 |
+| `dotflake-remote-vm-nocturn` | Qwen4-35B-A3B | Nocturn host (`vsock`) | `remote-nocturn` | 8 GiB | 4 |
 
 ![Where each agent VM launcher runs its model, how the agent reaches it, and the default memory limits](agent-vm-launchers.svg)
 
@@ -73,19 +73,23 @@ model, check `journalctl -u llama-cpp`.
 Nocturn serves the `nocturn` profile from
 [local-model-profiles.nix](../flake/local-model-profiles.nix) with
 `llama-cpp.service` on `127.0.0.1:18080` and unloads the model after 15 idle
-minutes. The weights live outside `/nix/store` under
-`/var/lib/llama-models/<sha256>/<filename>`, so CI and
-`./scripts/deploy.sh nocturn` never fetch 22 GB.
+minutes. The weights live outside `/nix/store` in
+`/var/lib/llama-models/<sha256>/`, named after a hash of the parts' checksums,
+so CI and `./scripts/deploy.sh nocturn` never fetch 35 GB.
 
 Deploys succeed before the weights exist; the service does not start until
 they are installed. Install them on Nocturn. An interrupted download resumes
-on the next run, and a run after installation verifies the file:
+on the next run, and a run after installation verifies the files:
 
 ```bash
 sudo dotflake-models sync
-# Or copy a local file: sudo dotflake-models sync /path/to/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
+# Or copy both GGUF parts from a local directory: sudo dotflake-models sync /path/to/dir
 sudo systemctl start llama-cpp
 ```
+
+After a model change, remove the previous model's directory under
+`/var/lib/llama-models/`; nothing deletes it automatically. `dotflake-models`
+without arguments prints the current directory.
 
 From a laptop (`x1` or `t14s`), forward Nocturn's loopback port over SSH and
 run `dotflake-remote-vm-nocturn` against your local repository checkout:
@@ -117,11 +121,13 @@ SSH tunnel (it connects straight to Nocturn's `127.0.0.1:18080`).
 
 To keep llama-server and the requests it parses inside the guest, use the
 self-contained `dotflake-local-vm-nocturn` launcher. On Nocturn,
-leave at least 8 GiB of host memory outside the guest. The Qwen3.6-35B-A3B
+leave at least 8 GiB of host memory outside the guest. The Qwen4-35B-A3B
 profile uses a 32,768-token context, an 8,192-token output limit, eight
 generation threads, 16 prompt-processing threads, a 38 GiB model-service cap with
-`MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. Pi is ready about half a
-minute after launch. Model settings for all launchers are in
+`MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. llama-server reads the
+model's n-gram embedding table, the second GGUF part, from disk on demand and
+drafts tokens with the model's multi-token prediction head. Pi is ready about
+half a minute after launch. Model settings for all launchers are in
 [local-model-profiles.nix](../flake/local-model-profiles.nix).
 
 Bring the project checkout on Nocturn up to date. Connect by SSH and start
@@ -130,7 +136,7 @@ the launcher from the dotflake checkout on Nocturn with a named `--out-link`
 to keep the closure pinned across `nix-gc`.
 
 ```bash
-# Once, while online: fetch the VM and the model (about 22.1 GB).
+# Once, while online: fetch the VM and the model (about 35.2 GB).
 mkdir -p "$HOME/.local/state/dotflake"
 nix build .#dotflake-local-vm-nocturn \
   --out-link "$HOME/.local/state/dotflake/local-vm-nocturn"
