@@ -65,7 +65,7 @@ let
 in
 {
   imports = [
-    (import ../../flake/llama-server.nix {
+    (import ./llama-server.nix {
       inherit profile;
       port = profile.hostPort;
     })

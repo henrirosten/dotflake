@@ -1,6 +1,6 @@
 {
   agentPackage,
-  profile ? (import ./local-model-profiles.nix).laptop,
+  profile ? (import ../../../flake/local-model-profiles.nix).laptop,
   # Use the host's inference server over vsock instead of running one in the guest.
   remote ? false,
 }:
@@ -125,7 +125,7 @@ let
 in
 {
   imports = lib.optional (!remote) (
-    import ./llama-server.nix {
+    import ../llama-server.nix {
       inherit profile;
       port = 8080;
     }

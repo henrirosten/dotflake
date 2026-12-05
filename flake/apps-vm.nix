@@ -290,7 +290,7 @@ forAllSystems (
           )
         ]
         ++ lib.optional agentMode {
-          virtualisation.vmVariant = import ./agent-vm.nix {
+          virtualisation.vmVariant = import ../modules/nixos/vm/agent.nix {
             inherit
               username
               homeDir
@@ -300,7 +300,7 @@ forAllSystems (
           };
         }
         ++ lib.optional (backend != "cloud") {
-          virtualisation.vmVariant = import ./local-agent-vm.nix (
+          virtualisation.vmVariant = import ../modules/nixos/vm/local-agent.nix (
             {
               agentPackage = inputs.llm-agents.packages.${system}.pi;
               remote = backend == "remote";
