@@ -97,7 +97,6 @@
 
       apps = import ./flake/apps-vm.nix {
         inherit
-          inputs
           forAllSystems
           mkPkgs
           nixosConfigurations
@@ -106,63 +105,11 @@
 
       packages = import ./flake/packages.nix {
         inherit
-          forAllSystems
-          mkPkgs
-          agentVms
-          localAgentVms
-          nocturnLocalAgentVms
-          nocturnRemoteAgentVms
-          ;
-        agentSystem = nixosConfigurations.generic.pkgs.stdenv.hostPlatform.system;
-      };
-
-      agentVms = import ./flake/apps-vm.nix {
-        inherit
           inputs
           forAllSystems
           mkPkgs
           nixosConfigurations
           ;
-        agentMode = true;
-        guestPackages = packages;
-      };
-
-      localAgentVms = import ./flake/apps-vm.nix {
-        inherit
-          inputs
-          forAllSystems
-          mkPkgs
-          nixosConfigurations
-          ;
-        agentMode = true;
-        backend = "local";
-        guestPackages = packages;
-      };
-
-      nocturnLocalAgentVms = import ./flake/apps-vm.nix {
-        inherit
-          inputs
-          forAllSystems
-          mkPkgs
-          nixosConfigurations
-          ;
-        agentMode = true;
-        backend = "local";
-        localProfile = (import ./flake/local-model-profiles.nix).nocturn;
-        guestPackages = packages;
-      };
-
-      nocturnRemoteAgentVms = import ./flake/apps-vm.nix {
-        inherit
-          inputs
-          forAllSystems
-          mkPkgs
-          nixosConfigurations
-          ;
-        agentMode = true;
-        backend = "remote";
-        localProfile = (import ./flake/local-model-profiles.nix).nocturn;
-        guestPackages = packages;
       };
 
       checks = import ./flake/checks.nix {
