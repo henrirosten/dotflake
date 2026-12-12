@@ -5,16 +5,12 @@
   port,
 }:
 {
-  inputs,
   lib,
-  pkgs,
   ...
 }:
 {
   services.llama-cpp = {
     enable = true;
-    # From nixpkgs-master until nixos-unstable has llama.cpp >= 1.1.1 (see flake.nix).
-    package = inputs.nixpkgs-master.legacyPackages.${pkgs.stdenv.hostPlatform.system}.llama-cpp;
     # null values are left out of the command line.
     settings = {
       inherit port;
