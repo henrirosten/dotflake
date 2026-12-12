@@ -122,7 +122,7 @@ SSH tunnel (it connects straight to Nocturn's `127.0.0.1:18080`).
 To keep llama-server and the requests it parses inside the guest, use the
 self-contained `dotflake-local-vm-nocturn` launcher. On Nocturn,
 leave at least 8 GiB of host memory outside the guest. The Qwen4-35B-A3B
-profile uses a 32,768-token context, an 8,192-token output limit, eight
+profile uses a 131,072-token context, a 16,384-token output limit, eight
 generation threads, 16 prompt-processing threads, a 38 GiB model-service cap with
 `MemorySwapMax=0`, and a 44 GiB / 16 vCPU guest. llama-server reads the
 model's n-gram embedding table, the second GGUF part, from disk on demand and

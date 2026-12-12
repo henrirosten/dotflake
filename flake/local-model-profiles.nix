@@ -27,7 +27,7 @@ let
     };
   };
 
-  qwen4Url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_M";
+  qwen4Url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M";
 in
 {
   inherit laptop;
@@ -38,7 +38,7 @@ in
     model = {
       name = "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf";
       url = "${qwen4Url}/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf";
-      sha256 = "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76";
+      sha256 = "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433";
     };
     # The second part is the n-gram embedding table (engram).
     extraModelFiles = [
@@ -55,10 +55,10 @@ in
       override-tensor = "per_layer_token_embd=CPU";
       # Draft with the built-in multi-token prediction head.
       spec-type = "draft-mtp";
-      spec-draft-n-max = 2;
+      spec-draft-n-max = 3;
     };
-    contextSize = 32768;
-    maxTokens = 8192;
+    contextSize = 131072;
+    maxTokens = 16384;
     threads = 8;
     threadsBatch = 16;
     memoryMax = "38G";
