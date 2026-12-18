@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
 
       - name: Run flakevuln
-        uses: tiiuae/flakevuln@b6866e2d96d1bf8fc2d16e993f7a3391b9e0957b
+        uses: tiiuae/flakevuln@91b778c4c9a6f993d74035f2d0402c360ee0f377
         with:
           targets: |
             nixosConfigurations.x1.config.system.build.toplevel
