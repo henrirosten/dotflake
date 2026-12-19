@@ -2,7 +2,6 @@
   inputs,
   outputs,
   pkgs,
-  stateVersion,
   ...
 }:
 let
@@ -10,7 +9,6 @@ let
 in
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-11th-gen
     ./hardware-configuration.nix
     (outputs.nixosModules.remotebuild {
@@ -67,20 +65,7 @@ in
   # Agent VM launcher (see README); not in Home Manager, which the guest imports.
   environment.systemPackages = [ outputs.packages.${pkgs.stdenv.hostPlatform.system}.dotflake-vm ];
 
-  home-manager.extraSpecialArgs = {
-    inherit
-      inputs
-      outputs
-      stateVersion
-      ;
-  };
-
-  home-manager.users.${hrosten.user.username} =
-    { ... }:
-    {
-      imports = [
-        ../../users/hrosten/home.nix
-        outputs.homeModules.gui-extras
-      ];
-    };
+  home-manager.users.${hrosten.user.username}.imports = [
+    outputs.homeModules.gui-extras
+  ];
 }

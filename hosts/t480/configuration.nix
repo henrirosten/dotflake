@@ -1,7 +1,6 @@
 {
   inputs,
   outputs,
-  stateVersion,
   ...
 }:
 let
@@ -9,7 +8,6 @@ let
 in
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t480
     ./hardware-configuration.nix
   ]
@@ -24,20 +22,7 @@ in
 
   networking.hostName = "t480";
 
-  home-manager.extraSpecialArgs = {
-    inherit
-      inputs
-      outputs
-      stateVersion
-      ;
-  };
-
-  home-manager.users.${hrosten.user.username} =
-    { ... }:
-    {
-      imports = [
-        ../../users/hrosten/home.nix
-        outputs.homeModules.gui-extras
-      ];
-    };
+  home-manager.users.${hrosten.user.username}.imports = [
+    outputs.homeModules.gui-extras
+  ];
 }

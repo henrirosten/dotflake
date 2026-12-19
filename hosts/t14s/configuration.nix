@@ -1,7 +1,6 @@
 {
   inputs,
   outputs,
-  stateVersion,
   ...
 }:
 let
@@ -9,7 +8,6 @@ let
 in
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t14s
     ./hardware-configuration.nix
   ]
@@ -37,29 +35,16 @@ in
   services.avahi.enable = false;
   security.sudo.wheelNeedsPassword = false;
 
-  home-manager.extraSpecialArgs = {
-    inherit
-      inputs
-      outputs
-      stateVersion
-      ;
-  };
-
-  home-manager.users.${hrosten.user.username} =
-    { ... }:
+  home-manager.users.${hrosten.user.username}.imports = [
+    outputs.homeModules.gui-extras
     {
-      imports = [
-        ../../users/hrosten/home.nix
-        outputs.homeModules.gui-extras
-        {
-          dconf.settings."org/gnome/settings-daemon/plugins/power" = {
-            power-button-action = "suspend";
-            sleep-inactive-ac-timeout = 0;
-            sleep-inactive-ac-type = "nothing";
-            sleep-inactive-battery-timeout = 0;
-            sleep-inactive-battery-type = "nothing";
-          };
-        }
-      ];
-    };
+      dconf.settings."org/gnome/settings-daemon/plugins/power" = {
+        power-button-action = "suspend";
+        sleep-inactive-ac-timeout = 0;
+        sleep-inactive-ac-type = "nothing";
+        sleep-inactive-battery-timeout = 0;
+        sleep-inactive-battery-type = "nothing";
+      };
+    }
+  ];
 }

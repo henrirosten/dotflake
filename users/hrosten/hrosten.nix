@@ -13,9 +13,19 @@ in
 {
   inherit user;
 
+  # The system user and their Home Manager profile. Hosts add host-specific
+  # Home Manager modules through home-manager.users.<username>.imports.
   nixosModule =
-    { pkgs, ... }:
     {
+      inputs,
+      outputs,
+      pkgs,
+      stateVersion,
+      ...
+    }:
+    {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+
       users.users."${user.username}" = {
         isNormalUser = true;
         extraGroups = [
@@ -26,6 +36,17 @@ in
         home = user.homedir;
         shell = pkgs.bash;
         openssh.authorizedKeys.keys = user.keys;
+      };
+
+      home-manager = {
+        extraSpecialArgs = {
+          inherit
+            inputs
+            outputs
+            stateVersion
+            ;
+        };
+        users.${user.username}.imports = [ ./home.nix ];
       };
     };
 }

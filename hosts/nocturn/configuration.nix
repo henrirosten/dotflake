@@ -1,8 +1,6 @@
 {
-  inputs,
   outputs,
   pkgs,
-  stateVersion,
   ...
 }:
 let
@@ -10,7 +8,6 @@ let
 in
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
     ./hardware-configuration.nix
   ]
   ++ (with outputs.nixosModules; [
@@ -35,20 +32,4 @@ in
 
   # Keeps dotflake-local-vm-nocturn sessions alive across dropped SSH connections.
   environment.systemPackages = [ pkgs.tmux ];
-
-  home-manager.extraSpecialArgs = {
-    inherit
-      inputs
-      outputs
-      stateVersion
-      ;
-  };
-
-  home-manager.users.${hrosten.user.username} =
-    { ... }:
-    {
-      imports = [
-        ../../users/hrosten/home.nix
-      ];
-    };
 }
