@@ -118,8 +118,8 @@
           defaultSystem
           stateVersion
           packages
+          moduleOutputs
           ;
-        moduleOutputs = moduleOutputs;
       };
 
       formatter = import ./flake/formatter.nix {
