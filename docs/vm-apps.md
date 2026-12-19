@@ -9,8 +9,9 @@ nix run .#x1-vm -- --help
 
 ## Disks and resources
 
-VM disk images are deleted on exit by default. Use `--keep-disk` to persist the
-image, and use `--disk-image` or `NIX_DISK_IMAGE` to override the default path
+A VM disk image that a launch creates is deleted on exit by default. Use
+`--keep-disk` to persist it; later launches reuse and keep an existing image.
+Use `--disk-image` or `NIX_DISK_IMAGE` to override the default path
 `./<vm-name>.qcow2`.
 
 ```bash

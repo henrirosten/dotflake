@@ -113,7 +113,8 @@ while [ "$#" -gt 0 ]; do
 Usage: nix run .#@vmName@-vm -- [OPTIONS] [-- RUNNER_ARGS...]
 
 Options:
-  --keep-disk        Keep disk image after VM exits
+  --keep-disk        Keep a new disk image after VM exits
+                     (an existing image is always kept)
   --ram-mb MB        RAM in MiB (default: @defaultRamMb@)
   --cpus N           Number of CPUs (default: @defaultCpus@)
   --disk-size SIZE   Disk size (e.g. 8G, 16384M; default: @defaultDiskSize@)
@@ -150,6 +151,13 @@ cleanup() {
   [ -z "$tmp_raw" ] || rm -f -- "$tmp_raw"
   exit "$status"
 }
+
+# Only delete an image this launch creates: an existing one may hold a disk
+# kept with --keep-disk.
+if [ "$cleanup_disk" -eq 1 ] && [ -e "$disk_image" ]; then
+  cleanup_disk=0
+  echo "Reusing $disk_image; it is kept on exit" >&2
+fi
 
 trap cleanup EXIT
 trap 'exit 130' INT

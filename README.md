@@ -76,8 +76,9 @@ nix run .#generic-vm
 nix run .#generic-vm -- --help
 ```
 
-VM disks are deleted on exit by default. Use `--keep-disk` to persist a disk and
-`--share-dir` to mount a host directory read-only.
+New VM disks are deleted on exit by default. Use `--keep-disk` to persist a disk;
+later launches reuse and keep it. Use `--share-dir` to mount a host directory
+read-only.
 See the [VM apps guide](docs/vm-apps.md) for resource overrides, directory
 sharing, and graphical apps over SSH.
 
