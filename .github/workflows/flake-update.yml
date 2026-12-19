@@ -20,7 +20,6 @@ jobs:
     timeout-minutes: 360
     permissions:
       contents: read
-      id-token: write
 
     steps:
       - name: Checkout
