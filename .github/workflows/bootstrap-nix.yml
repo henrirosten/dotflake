@@ -3,6 +3,18 @@ name: bootstrap nix
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "bootstrap-nix.sh"
+      - ".github/workflows/bootstrap-nix.yml"
+      - "flake.nix"
+      - "flake.lock"
+      - "flake/**"
+      - "modules/home/**"
+      - "scripts/**"
+      - "users/**"
   pull_request:
     paths:
       - "bootstrap-nix.sh"
@@ -11,6 +23,7 @@ on:
       - "flake.lock"
       - "flake/**"
       - "modules/home/**"
+      - "scripts/**"
       - "users/**"
 
 jobs:

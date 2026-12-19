@@ -1,13 +1,32 @@
-# Run the x1 agent VM smoke test when a pull request changes the flake.
+# Run the x1 agent VM smoke test when a change to main or a pull request
+# touches the flake or the x1 configuration it boots.
 name: flake update smoke
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "flake.nix"
+      - "flake.lock"
+      - "flake/**"
+      - "hosts/generic/**"
+      - "hosts/x1/**"
+      - "modules/**"
+      - "scripts/**"
+      - "users/**"
+      - ".github/workflows/flake-update.yml"
   pull_request:
     paths:
       - "flake.nix"
       - "flake.lock"
       - "flake/**"
+      - "hosts/generic/**"
+      - "hosts/x1/**"
+      - "modules/**"
+      - "scripts/**"
+      - "users/**"
       - ".github/workflows/flake-update.yml"
 
 concurrency:
