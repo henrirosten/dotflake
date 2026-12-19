@@ -35,6 +35,11 @@ Run full checks:
 nix flake check --option allow-import-from-derivation false
 ```
 
+Refer to the checkout as `.` or `git+file:` so Nix copies only tracked files.
+`path:` references and `builtins.getFlake` on a plain path copy the whole
+directory, `.git` and untracked files included, into the world-readable store,
+which agent VMs mount.
+
 Validate target hosts when relevant:
 ```bash
 nixos-rebuild build --flake .#<host>
