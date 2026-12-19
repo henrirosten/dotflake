@@ -86,8 +86,9 @@ in
         security.sudo.wheelNeedsPassword = lib.mkForce false;
         # Disable systemd-ssh-generator auto sockets to avoid AF_VSOCK probe errors in VM logs.
         boot.kernelParams = lib.mkAfter [ "systemd.ssh_auto=0" ];
-        # VM-friendly free-space thresholds to avoid activation stalls
-        # with tmpfs-backed writable store overlays.
+        # The hosts' min-free (20 GiB) exceeds the 8 GiB host-app VM disks,
+        # so builds there would keep collecting garbage; use VM-sized
+        # thresholds for the disk-backed writable store.
         nix.settings = {
           min-free = lib.mkForce (128 * 1024 * 1024);
           max-free = lib.mkForce (512 * 1024 * 1024);
