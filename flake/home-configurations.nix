@@ -12,7 +12,11 @@ let
       value = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = mkPkgs system;
         extraSpecialArgs = specialArgs;
-        modules = [ ../users/hrosten/home.nix ];
+        modules = [
+          ../users/hrosten/home.nix
+          # NixOS hosts share the system nixpkgs instead (useGlobalPkgs).
+          { nixpkgs.config.allowUnfree = true; }
+        ];
       };
     }) systems
   );

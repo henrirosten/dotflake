@@ -21,8 +21,6 @@ in
     inputs.nix-index-database.homeModules.nix-index
   ];
 
-  nixpkgs.config.allowUnfree = true;
-
   fonts.fontconfig.enable = true;
   home = {
     username = user.username;

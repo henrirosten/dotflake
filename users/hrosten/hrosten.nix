@@ -39,6 +39,9 @@ in
       };
 
       home-manager = {
+        # Reuse the system nixpkgs (allowUnfree from common-nix) instead of
+        # evaluating a second instance per user.
+        useGlobalPkgs = true;
         extraSpecialArgs = {
           inherit
             inputs
