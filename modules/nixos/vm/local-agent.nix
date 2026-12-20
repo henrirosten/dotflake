@@ -8,6 +8,13 @@
 let
   inherit (profile) contextSize maxTokens;
   modelName = lib.toLower profile.name;
+  draftModel = profile.draftModel or null;
+  modelDir = pkgs.linkFarm "${modelName}-gguf" (
+    map (file: {
+      inherit (file) name;
+      path = pkgs.fetchurl file;
+    }) ([ profile.model ] ++ profile.extraModelFiles ++ lib.optional (draftModel != null) draftModel)
+  );
   inferenceUnit = if remote then "local-inference-relay" else "llama-cpp";
   modelsConfig = pkgs.writeText "local-models.json" (
     builtins.toJSON {
@@ -143,14 +150,12 @@ in
     (lib.mkIf (!remote) {
       virtualisation.qemu.options = [ "-cpu host" ];
       # llama-server finds the parts of a split GGUF next to the first.
-      services.llama-cpp.settings.model = "${
-        pkgs.linkFarm "${modelName}-gguf" (
-          map (file: {
-            inherit (file) name;
-            path = pkgs.fetchurl file;
-          }) ([ profile.model ] ++ profile.extraModelFiles)
-        )
-      }/${profile.model.name}";
+      services.llama-cpp.settings = {
+        model = "${modelDir}/${profile.model.name}";
+      }
+      // lib.optionalAttrs (draftModel != null) {
+        model-draft = "${modelDir}/${draftModel.name}";
+      };
     })
     (lib.mkIf remote {
       boot.kernelModules = [ "vmw_vsock_virtio_transport" ];

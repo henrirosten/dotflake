@@ -131,6 +131,7 @@ forAllSystems (
     dotflake-local-vm = mkAgentLauncher {
       name = "dotflake-local-vm";
       backend = "local";
+      defaultRamMb = "12288";
     };
     dotflake-local-vm-nocturn = mkAgentLauncher {
       name = "dotflake-local-vm-nocturn";

@@ -60,7 +60,7 @@
     <rect x="290" y="8" width="886" height="172" rx="10" class="host"/>
     <text x="304" y="28" class="label">Host with KVM (for example a laptop)</text>
     <rect x="306" y="40" width="854" height="128" rx="8" class="guest"/>
-    <text x="320" y="60" class="label">Guest VM · 8 GiB RAM · 4 vCPUs</text>
+    <text x="320" y="60" class="label">Guest VM · 12 GiB RAM · 4 vCPUs</text>
     <rect x="322" y="78" width="150" height="72" rx="6" class="proc"/>
     <text x="397" y="108" text-anchor="middle" class="bold">Pi</text>
     <text x="397" y="128" text-anchor="middle" class="mono muted">local-agent</text>
@@ -69,9 +69,9 @@
     <text x="556" y="104" text-anchor="middle" class="mono">127.0.0.1:8080</text>
 
     <rect x="644" y="70" width="500" height="88" rx="8" class="model"/>
-    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Qwen3.5-4B (Q5_K_M)</text>
-    <text x="894" y="118" text-anchor="middle">3.1 GB weights · 8k context</text>
-    <text x="894" y="140" text-anchor="middle">memory capped at 75% of the guest (about 6 GiB)</text>
+    <text x="894" y="96" text-anchor="middle" class="bold">llama-server · Gemma-4-E4B-it (UD-Q4_K_XL + MTP)</text>
+    <text x="894" y="118" text-anchor="middle">5.2 GB weights · 8k context</text>
+    <text x="894" y="140" text-anchor="middle">memory capped at 75% of the guest (about 9 GiB)</text>
   </g>
   <line x1="24" y1="482" x2="1176" y2="482" class="sep"/>
 

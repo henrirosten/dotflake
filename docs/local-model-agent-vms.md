@@ -1,14 +1,14 @@
 # Local Model Agent VMs
 
 The local model launchers run the [Agent VMs](agent-vms.md) workflow with the
-Pi agent and a Qwen model instead of a hosted agent. The self-contained
+Pi agent and a local model instead of a hosted agent. The self-contained
 launchers run inference inside the VM, while `dotflake-remote-vm-nocturn`
 relays Pi over `AF_VSOCK` to the `llama-cpp` service on Nocturn's loopback. The
 guests start without a network device by default.
 
 | Launcher | Model | Inference | Instance | RAM | vCPUs |
 | --- | --- | --- | --- | ---: | ---: |
-| `dotflake-local-vm` | Qwen3.5-4B | in-VM | `local` | 8 GiB | 4 |
+| `dotflake-local-vm` | Gemma-4-E4B-it | in-VM | `local` | 12 GiB | 4 |
 | `dotflake-local-vm-nocturn` | Qwen4-35B-A3B | in-VM | `local-nocturn` | 44 GiB | 16 |
 | `dotflake-remote-vm-nocturn` | Qwen4-35B-A3B | Nocturn host (`vsock`) | `remote-nocturn` | 8 GiB | 4 |
 
@@ -20,13 +20,15 @@ and review.
 
 ## Laptop VM
 
-`dotflake-local-vm` runs Qwen3.5-4B on the CPU with an 8192-token context. A
-small edit can take a few minutes.
+`dotflake-local-vm` runs Gemma-4-E4B-it (`UD-Q4_K_XL`) with its companion MTP
+draft model (`draft-mtp`, `spec-draft-n-max = 2`) on the CPU with an 8192-token
+context and a 1024 MiB prompt cache (`cache-ram`). The 12 GiB default guest
+gives the model service a 9 GiB cap (`75%`), leaving room for the task and OS.
 
 Run these commands from the dotflake checkout:
 
 ```bash
-# Once, while online: fetch the VM and the model (about 3.14 GB) and pin a GC root.
+# Once, while online: fetch the VM and the model (about 5.22 GB) and pin a GC root.
 mkdir -p "$HOME/.local/state/dotflake"
 nix build .#dotflake-local-vm --out-link "$HOME/.local/state/dotflake/local-vm"
 # Start the agent offline directly from the pinned build link.

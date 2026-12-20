@@ -109,7 +109,7 @@ instance management, and networking.
 
 `dotflake-local-vm`, `dotflake-local-vm-nocturn`, and
 `dotflake-remote-vm-nocturn` run the same workflow with the Pi agent and a local
-Qwen model, offline by default. See the
+model, offline by default. See the
 [Local Model Agent VMs guide](docs/local-model-agent-vms.md) for the launchers,
 offline builds, and Nocturn host inference from a laptop.
 

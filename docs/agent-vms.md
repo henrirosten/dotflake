@@ -106,5 +106,5 @@ after a merge.
 
 ## Local Model Agent VMs
 
-To run the Pi agent against a local Qwen model instead of a hosted agent, see
+To run the Pi agent against a local model instead of a hosted agent, see
 [Local Model Agent VMs](local-model-agent-vms.md).

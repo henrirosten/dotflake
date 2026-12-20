@@ -1,16 +1,32 @@
 let
+  gemma4Url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3";
+  qwen4Url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M";
+in
+{
   laptop = {
-    name = "Qwen3.5-4B";
-    quant = "Q5_K_M";
+    name = "Gemma-4-E4B-it";
+    quant = "UD-Q4_K_XL";
     model = {
-      name = "Qwen3.5-4B-Q5_K_M.gguf";
-      url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q5_K_M.gguf";
-      sha256 = "8814232b85594dcd46c50e5b8b29324a7efe9e746edbe8a3d1df3d3fce7aad39";
+      name = "gemma-4-E4B-it-UD-Q4_K_XL.gguf";
+      url = "${gemma4Url}/gemma-4-E4B-it-UD-Q4_K_XL.gguf";
+      sha256 = "3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80";
+    };
+    # Companion MTP draft model, passed via --model-draft by local-agent.nix
+    # only (local-model-server.nix ignores this field).
+    draftModel = {
+      name = "mtp-gemma-4-E4B-it.gguf";
+      url = "${gemma4Url}/mtp-gemma-4-E4B-it.gguf";
+      sha256 = "b6a723115efa510d3b3215db1e26790dae84cd08c2134a764f3d194f1f0c3376";
     };
     # Later parts of a split GGUF, placed next to `model`.
     extraModelFiles = [ ];
-    # Extra llama-server options.
-    serverSettings = { };
+    # Extra llama-server options. Bound the prompt cache so the service stays
+    # within the ~9 GiB cap of a 12 GiB laptop VM (~7.8 GiB peak RSS measured).
+    serverSettings = {
+      spec-type = "draft-mtp";
+      spec-draft-n-max = 2;
+      cache-ram = 1024;
+    };
     contextSize = 8192;
     maxTokens = 2048;
     # null leaves the inference thread count to llama-server.
@@ -19,20 +35,15 @@ let
     memoryMax = "75%";
     memorySwapMax = null;
     samplingParams = {
-      temperature = 0.7;
-      top_p = 0.8;
-      top_k = 20;
-      presence_penalty = 1.5;
+      temperature = 1.0;
+      top_p = 0.95;
+      top_k = 64;
       chat_template_kwargs.enable_thinking = false;
     };
   };
 
-  qwen4Url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M";
-in
-{
-  inherit laptop;
   # A 44 GiB guest leaves 6 GiB outside the 38 GiB model cap for the task and OS.
-  nocturn = laptop // {
+  nocturn = {
     name = "Qwen4-35B-A3B";
     quant = "UD-Q4_K_M";
     model = {
@@ -40,6 +51,7 @@ in
       url = "${qwen4Url}/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf";
       sha256 = "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433";
     };
+    draftModel = null;
     # The second part is the n-gram embedding table (engram).
     extraModelFiles = [
       {
@@ -63,8 +75,13 @@ in
     threadsBatch = 16;
     memoryMax = "38G";
     memorySwapMax = 0;
-    samplingParams = laptop.samplingParams // {
+    samplingParams = {
+      temperature = 0.7;
+      top_p = 0.8;
+      top_k = 20;
       min_p = 0.0;
+      presence_penalty = 1.5;
+      chat_template_kwargs.enable_thinking = false;
     };
     hostPort = 18080;
     modelsDir = "/var/lib/llama-models";
