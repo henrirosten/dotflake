@@ -53,7 +53,7 @@ in
   # Last incident: 2026-11-12, kernel 7.3.3, GuC 70.49.4: rcs0 engine reset
   # failed, followed by Xwayland GPU HANG, failed chip reset, and a wedge.
   # The initial trigger is unknown. Keep these as experiments, not a
-  # confirmed fix; see README for capturing diagnostics.
+  # confirmed fix; see docs/gpu-hang-diagnostics.md for capturing diagnostics.
   boot.kernelParams = [
     "i915.enable_psr=0"
     "i915.enable_dc=0"
