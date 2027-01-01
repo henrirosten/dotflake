@@ -85,7 +85,7 @@ forAllSystems (
         replacements = {
           mktemp = "${pkgs.coreutils}/bin/mktemp";
           secretTool = "${pkgs.libsecret}/bin/secret-tool";
-          qemuImg = "${pkgs.qemu}/bin/qemu-img";
+          qemuImg = "${pkgs.qemu-utils}/bin/qemu-img";
           mkfsExt4 = "${pkgs.e2fsprogs}/bin/mkfs.ext4";
           vmRunner = "${vm}/bin/run-generic-vm";
           launcherName = name;

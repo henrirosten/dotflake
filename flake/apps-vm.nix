@@ -40,7 +40,7 @@ forAllSystems (
           defaultDiskSize = "${toString diskGb}G";
           defaultDiskImage = "./${name}.qcow2";
           mktemp = "${pkgs.coreutils}/bin/mktemp";
-          qemuImg = "${pkgs.qemu}/bin/qemu-img";
+          qemuImg = "${pkgs.qemu-utils}/bin/qemu-img";
           mkfsExt4 = "${pkgs.e2fsprogs}/bin/mkfs.ext4";
           vmRunner = "${vm}/bin/run-${name}-vm";
         };
