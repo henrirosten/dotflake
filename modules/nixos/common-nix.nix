@@ -19,6 +19,7 @@ in
   };
 
   nix = {
+    package = pkgs.nixVersions.latest;
     extraOptions = builtins.readFile ../../flake/agent-cache.conf;
     settings = {
       experimental-features = [
@@ -96,7 +97,6 @@ in
   # Minimal system packages - user tools managed by home-manager
   environment.systemPackages = with pkgs; [
     git
-    nixVersions.latest
   ];
 
   # Enable zramSwap: https://search.nixos.org/options?show=zramSwap.enable
